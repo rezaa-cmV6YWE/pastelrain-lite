@@ -169,7 +169,6 @@ async function fetchProfileFromPerformai(
 
 /**
  * Internal helper to authenticate and safely fetch game profile and rating data from performai-api with Zod validation.
- * (Kept for full rating/top-50 song queries in the future)
  */
 async function fetchFromPerformai(game: 'maimai' | 'chunithm'): Promise<MaimaiData | ChunithmData> {
   const cookie = await loginToPerformai(game)
@@ -348,7 +347,6 @@ export const getChunithmProfile = createServerFn({ method: 'GET' }).handler(
 /**
  * Server function to fetch Maimai DX profile and rating data together.
  * Implements ISG caching headers and maintenance detection.
- * (Preserved for future top-50 song queries)
  */
 export const getMaimaiData = createServerFn({ method: 'GET' }).handler(
   async (): Promise<PerformaiResult<MaimaiData>> => {

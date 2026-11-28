@@ -26,6 +26,12 @@
   --color-drop-teal: var(--drop-teal);
   --color-drop-sky: var(--drop-sky);
   --color-drop-purple: var(--drop-purple);
+
+  --color-diff-basic: var(--diff-basic);
+  --color-diff-advanced: var(--diff-advanced);
+  --color-diff-expert: var(--diff-expert);
+  --color-diff-master: var(--diff-master);
+  --color-diff-remaster: var(--diff-remaster);
 }
 
 :root {
@@ -60,6 +66,13 @@
   --drop-teal: #14b8a6;
   --drop-sky: #38bdf8;
   --drop-purple: #a855f7;
+
+  /* maimai difficulty colours, matched to SEGA's difficulty wordmarks; used as card rings. */
+  --diff-basic: #5fd35a;
+  --diff-advanced: #ffb300;
+  --diff-expert: #ff6f85;
+  --diff-master: #b45cf0;
+  --diff-remaster: #e7c6ff;
 }
 
 * {
