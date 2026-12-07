@@ -4,14 +4,15 @@ import { Footer } from '#/components/footer'
 import { GamePageHeader } from '#/components/game-page-header'
 import { GlassPanel } from '#/components/glass-panel'
 import { MaimaiRatingBreakdown } from '#/components/maimai-rating-breakdown'
+import { pageHead } from '#/seo'
 
 export const Route = createFileRoute('/maimai')({
-  head: () => ({
-    meta: [
-      { title: 'maimai · Pastel Rain' },
-      { name: 'description', content: "re:'s maimai DX rating and the songs that make it up." },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      path: '/maimai',
+      title: 'maimai · Pastel Rain',
+      description: "re:'s maimai DX rating and the songs that make it up.",
+    }),
   component: MaimaiPage,
 })
 

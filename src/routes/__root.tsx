@@ -10,6 +10,7 @@ import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 
 import { umami } from '#/analytics'
 import { RainBackground } from '#/components/rain-background'
+import { image, imageAlt } from '#/seo'
 
 import appCss from '#/styles.css?url'
 
@@ -34,6 +35,22 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         name: 'description',
         content: "hi, i'm re: — a software engineer.",
       },
+      { name: 'robots', content: 'max-image-preview:large' },
+      { name: 'author', content: 'Rezaa' },
+      { name: 'theme-color', content: '#a8d8f0' },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:site_name', content: 'Pastel Rain' },
+      { property: 'og:locale', content: 'en_US' },
+      { property: 'og:image', content: image },
+      { property: 'og:image:type', content: 'image/jpeg' },
+      { property: 'og:image:width', content: '1200' },
+      { property: 'og:image:height', content: '630' },
+      { property: 'og:image:alt', content: imageAlt },
+      { name: 'twitter:card', content: 'summary_large_image' },
+      { name: 'twitter:site', content: '@rezaa_cmV6YWE' },
+      { name: 'twitter:creator', content: '@rezaa_cmV6YWE' },
+      { name: 'twitter:image', content: image },
+      { name: 'twitter:image:alt', content: imageAlt },
     ],
     links: [
       {
