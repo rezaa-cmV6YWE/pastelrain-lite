@@ -4,14 +4,15 @@ import { ChunithmRatingBreakdown } from '#/components/chunithm-rating-breakdown'
 import { Footer } from '#/components/footer'
 import { GamePageHeader } from '#/components/game-page-header'
 import { GlassPanel } from '#/components/glass-panel'
+import { pageHead } from '#/seo'
 
 export const Route = createFileRoute('/chunithm')({
-  head: () => ({
-    meta: [
-      { title: 'CHUNITHM · Pastel Rain' },
-      { name: 'description', content: "re:'s CHUNITHM rating and the songs that make it up." },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      path: '/chunithm',
+      title: 'CHUNITHM · Pastel Rain',
+      description: "re:'s CHUNITHM rating and the songs that make it up.",
+    }),
   component: ChunithmPage,
 })
 

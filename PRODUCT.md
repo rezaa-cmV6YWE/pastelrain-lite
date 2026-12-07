@@ -37,7 +37,7 @@ It is the companion to the flagship pastelrain.com, the scroll-through paper-cut
 ## Brand Commitments
 
 - Name: re: (lowercase, with the colon). Site title パステルレイン / Pastel Rain.
-- Voice: lowercase, casual, first person ("hi, i'm re:", "i'm a software developer.").
+- Voice: lowercase, casual, first person ("hi, i'm re:", "i'm a software engineer.").
 - Avatar artwork is by えってる (https://www.pixiv.net/en/artworks/138023835); the credit stays on the page wherever the avatar is used.
 
 ## Evidence on Hand

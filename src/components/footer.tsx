@@ -4,6 +4,8 @@ export function Footer({ avatarCredit = true }: { avatarCredit?: boolean }) {
     <footer className="flex flex-col items-start">
       <a
         href="https://pastelrain.com"
+        data-umami-event="footer-link"
+        data-umami-event-label="pastelrain.com"
         className="rounded-sm font-pixel text-2xl transition hover:text-glass-teal"
       >
         pastelrain.com
@@ -13,6 +15,8 @@ export function Footer({ avatarCredit = true }: { avatarCredit?: boolean }) {
         Data provided by{' '}
         <a
           href="https://github.com/rezaa-cmV6YWE/performai-api"
+          data-umami-event="footer-link"
+          data-umami-event-label="performai-api"
           target="_blank"
           rel="noopener noreferrer"
           className="underline underline-offset-2 transition hover:text-glass-teal"
@@ -25,6 +29,8 @@ export function Footer({ avatarCredit = true }: { avatarCredit?: boolean }) {
           Profile picture by{' '}
           <a
             href="https://www.pixiv.net/en/artworks/138023835"
+            data-umami-event="footer-link"
+            data-umami-event-label="avatar-credit"
             lang="ja"
             target="_blank"
             rel="noopener noreferrer"

@@ -140,9 +140,12 @@ const ICON_GROUPS: Array<{ title: string; links: Array<IconLinkData> }> = [
   },
 ]
 
-function IconLink({ href, label, icon }: IconLinkData) {
+function IconLink({ href, label, icon, group }: IconLinkData & { group: string }) {
   return (
     <a
+      data-umami-event="icon-link"
+      data-umami-event-group={group}
+      data-umami-event-label={label}
       href={href}
       target="_blank"
       rel="noopener noreferrer"
@@ -170,7 +173,7 @@ export function WhoAmI() {
         />
         <div>
           <h2 className="font-pixel text-4xl">hi, i'm re:</h2>
-          <p>i'm a software developer.</p>
+          <p>i'm a software engineer.</p>
         </div>
       </div>
       <div className="space-y-4">
@@ -180,7 +183,7 @@ export function WhoAmI() {
             <ul className="-mx-1.5 flex flex-wrap">
               {group.links.map((link) => (
                 <li key={link.href}>
-                  <IconLink {...link} />
+                  <IconLink {...link} group={group.title} />
                 </li>
               ))}
             </ul>
