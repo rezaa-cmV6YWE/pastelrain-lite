@@ -60,3 +60,7 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 - Cloudflare Workers
 - Oxlint (lint)
 - Oxfmt (format)
+
+## License
+
+The code is [MIT](LICENSE) licensed. The avatar (`public/avatar.jpg`) is artwork by [えってる](https://www.pixiv.net/en/artworks/138023835) and is not covered by the license; maimai and CHUNITHM names, images and data belong to SEGA.
