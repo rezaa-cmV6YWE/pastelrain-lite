@@ -170,7 +170,7 @@ export function WhoAmI() {
         />
         <div>
           <h2 className="font-pixel text-4xl">hi, i'm re:</h2>
-          <p>i'm a software developer.</p>
+          <p>i'm a software engineer.</p>
         </div>
       </div>
       <div className="space-y-4">
