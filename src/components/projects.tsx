@@ -81,6 +81,9 @@ export function Projects() {
                 <li key={link.href}>
                   <a
                     href={link.href}
+                    data-umami-event="project-link"
+                    data-umami-event-project={project.title}
+                    data-umami-event-link={link.label}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`rounded-sm font-medium underline underline-offset-2 transition ${HOVER_COLORS[index % HOVER_COLORS.length]}`}

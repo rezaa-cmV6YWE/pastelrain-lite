@@ -48,6 +48,7 @@ export function NowPlayingSpotify() {
       {data?.track && (
         <a
           href={data.track.url}
+          data-umami-event="spotify-track"
           target="_blank"
           rel="noopener noreferrer"
           className="group flex items-center gap-3 rounded-xl border border-white/30 bg-white/5 p-2 hover:bg-white/10"

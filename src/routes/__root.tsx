@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 
+import { umami } from '#/analytics'
 import { RainBackground } from '#/components/rain-background'
 
 import appCss from '#/styles.css?url'
@@ -44,6 +45,18 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
       { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
     ],
+    // Umami (`#/analytics`): the tracker and the replay/heatmap recorder, production only
+    scripts: import.meta.env.DEV
+      ? []
+      : [
+          {
+            src: umami.src,
+            defer: true,
+            'data-website-id': umami.websiteId,
+            'data-domains': umami.domains,
+          },
+          { src: umami.recorder, defer: true, 'data-website-id': umami.websiteId },
+        ],
   }),
   shellComponent: RootDocument,
 })
