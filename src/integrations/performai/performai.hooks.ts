@@ -56,12 +56,14 @@ export function useMaimaiQuery() {
 
 /**
  * Fetches both Chunithm profile and top-50 song rating data.
- * (Preserved for future use)
  */
 export function useChunithmQuery() {
   return useQuery<PerformaiResult<ChunithmData>>({
     queryKey: ['performai', 'chunithm'],
     queryFn: () => getChunithmData(),
     staleTime: 1000 * 60 * 60,
+    // The upstream call is slow when it fails (e.g. an expired SEGA session); one retry
+    // instead of three keeps the loading placeholder from hanging for over a minute.
+    retry: 1,
   })
 }

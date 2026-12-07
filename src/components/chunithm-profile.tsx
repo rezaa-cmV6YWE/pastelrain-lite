@@ -1,9 +1,12 @@
+import { Link } from '@tanstack/react-router'
 import { Image } from '@unpic/react'
 import { cn } from 'cn'
 import { motion, useTransform } from 'motion/react'
 import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
 
+import { ChunithmCharacterIcon } from '#/components/chunithm-character-icon'
+import { ChunithmRatingDigits } from '#/components/chunithm-rating-digits'
 import { GameProfileStatus } from '#/components/game-profile-status'
 import { useTilt } from '#/hooks/use-tilt'
 import { useChunithmProfileQuery } from '#/integrations/performai'
@@ -56,7 +59,13 @@ export function ChunithmProfile() {
               spills out. Offsets and text sizes are in cqw (percent of the card's width), so the
               card scales as one picture. SEGA's host is no CDN unpic knows, so loading hints are
               set by hand. */}
-          <div {...handlers} aria-hidden className="@container relative">
+          <Link
+            {...handlers}
+            to="/chunithm"
+            aria-hidden
+            tabIndex={-1}
+            className="@container relative block"
+          >
             <motion.div
               style={{ rotateX, rotateY, scale, transformPerspective: 1000 }}
               className="relative transition-[filter] duration-300 hover:drop-shadow-[0_14px_14px_rgb(15_23_42/0.45)]"
@@ -124,53 +133,35 @@ export function ChunithmProfile() {
                   </div>
                   <div className="flex flex-1 items-center gap-[1.4cqw] border-t border-black/20 bg-white/40 px-[1.6cqw]">
                     <span className="text-[2cqw] leading-none text-black/60">RATING</span>
-                    <div className="flex items-end gap-[0.3cqw]">
-                      {profile.rating.images?.map((src, i) => (
-                        <Image
-                          key={i}
-                          src={src}
-                          alt=""
-                          // The decimal point is a 10×10 glyph that sits on the baseline; every
-                          // other glyph is a ~19×26 digit.
-                          {...(src.includes('comma')
-                            ? { width: 10, height: 10, className: 'h-[0.8cqw] w-auto' }
-                            : { width: 19, height: 26, className: 'h-[2.7cqw] w-auto' })}
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      ))}
-                    </div>
+                    {profile.rating.images && (
+                      <ChunithmRatingDigits
+                        images={profile.rating.images}
+                        loading="lazy"
+                        className="gap-[0.3cqw]"
+                        digitClassName="h-[2.7cqw] w-auto"
+                        pointClassName="h-[0.8cqw] w-auto"
+                      />
+                    )}
                   </div>
                 </div>
 
                 {profile.character?.image && (
-                  <div className="absolute top-[15.9cqw] left-[81.9cqw] size-[14.5cqw]">
-                    {profile.character.frame && (
-                      <Image
-                        src={profile.character.frame}
-                        alt=""
-                        width={98}
-                        height={98}
-                        loading="lazy"
-                        decoding="async"
-                        className="absolute inset-0 size-full"
-                      />
-                    )}
-                    {/* CHUNITHM-NET draws the 87px character 6px into its 98px frame. */}
-                    <Image
-                      src={profile.character.image}
-                      alt=""
-                      width={128}
-                      height={128}
-                      loading="lazy"
-                      decoding="async"
-                      className="absolute top-[6.1%] left-[5.6%] w-[88.8%]"
-                    />
-                  </div>
+                  <ChunithmCharacterIcon
+                    image={profile.character.image}
+                    frame={profile.character.frame}
+                    loading="lazy"
+                    className="absolute top-[15.9cqw] left-[81.9cqw] size-[14.5cqw]"
+                  />
                 )}
               </motion.div>
             </motion.div>
-          </div>
+          </Link>
+          <Link
+            to="/chunithm"
+            className="inline-block rounded-sm text-sm font-medium underline underline-offset-2 transition hover:text-glass-teal"
+          >
+            see my rating songs
+          </Link>
         </>
       )}
     </section>

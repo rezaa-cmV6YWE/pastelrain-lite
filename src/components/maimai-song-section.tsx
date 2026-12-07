@@ -1,7 +1,6 @@
 import { MaimaiSongCard } from '#/components/maimai-song-card'
+import { SONG_GRID_CLASS } from '#/components/song-grid'
 import type { MaimaiRatingSong } from '#/integrations/performai'
-
-export const SONG_GRID_CLASS = 'grid grid-cols-2 gap-3 sm:grid-cols-3'
 
 interface MaimaiSongSectionProps {
   title: string

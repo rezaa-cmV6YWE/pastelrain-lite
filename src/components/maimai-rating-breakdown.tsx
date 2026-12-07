@@ -3,7 +3,8 @@ import { cn } from 'cn'
 
 import { GameProfileStatus } from '#/components/game-profile-status'
 import { MaimaiRatingPlate } from '#/components/maimai-rating-plate'
-import { MaimaiSongSection, SONG_GRID_CLASS } from '#/components/maimai-song-section'
+import { MaimaiSongSection } from '#/components/maimai-song-section'
+import { SONG_GRID_CLASS } from '#/components/song-grid'
 import { useMaimaiQuery } from '#/integrations/performai'
 import type { MaimaiProfileExtended } from '#/integrations/performai'
 

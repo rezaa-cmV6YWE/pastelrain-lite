@@ -32,6 +32,7 @@
   --color-diff-expert: var(--diff-expert);
   --color-diff-master: var(--diff-master);
   --color-diff-remaster: var(--diff-remaster);
+  --color-diff-ultima: var(--diff-ultima);
 }
 
 :root {
@@ -67,12 +68,16 @@
   --drop-sky: #38bdf8;
   --drop-purple: #a855f7;
 
-  /* maimai difficulty colours, matched to SEGA's difficulty wordmarks; used as card rings. */
+  /*
+   * maimai and CHUNITHM difficulty colours, matched to SEGA's difficulty art; used as card rings
+   * and labels. ULTIMA is CHUNITHM's black-and-crimson chart.
+   */
   --diff-basic: #5fd35a;
   --diff-advanced: #ffb300;
   --diff-expert: #ff6f85;
   --diff-master: #b45cf0;
   --diff-remaster: #e7c6ff;
+  --diff-ultima: #e0103a;
 }
 
 * {

@@ -301,7 +301,6 @@ export const getMaimaiData = createServerFn({ method: 'GET' }).handler(
 /**
  * Server function to fetch Chunithm profile and rating data together.
  * Implements ISG caching headers and maintenance detection.
- * (Preserved for future top-50 song queries)
  */
 export const getChunithmData = createServerFn({ method: 'GET' }).handler(
   async (): Promise<PerformaiResult<ChunithmData>> => {
