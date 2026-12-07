@@ -23,12 +23,13 @@ const PERFORMAI_API_BASE = 'https://performai.pastelrain.com/v1'
 const PERFORMAI_SERVER = 'intl'
 
 /**
- * Custom error class to distinguish API response failures with HTTP status codes.
+ * Custom error class to distinguish API response failures with HTTP status codes and API error codes.
  */
 class PerformaiFetchError extends Error {
   constructor(
     message: string,
     public status: number,
+    public code?: string,
   ) {
     super(message)
     this.name = 'PerformaiFetchError'
@@ -36,46 +37,33 @@ class PerformaiFetchError extends Error {
 }
 
 /**
- * Helper to get the current time and day in JST (Japan Standard Time, UTC+9).
+ * Builds a PerformaiFetchError from a non-OK performai-api response, keeping the API error code.
  */
-export function getJstTime(): { hour: number; day: number } {
-  const now = new Date()
-  const jst = new Date(now.getTime() + 9 * 60 * 60 * 1000)
+async function toFetchError(res: Response, fallbackMessage: string): Promise<PerformaiFetchError> {
+  const errorJson: unknown = await res.json().catch(() => null)
+  const parsedError = ErrorResponseSchema.safeParse(errorJson)
+  return parsedError.success
+    ? new PerformaiFetchError(
+        parsedError.data.error.message,
+        res.status,
+        parsedError.data.error.code,
+      )
+    : new PerformaiFetchError(fallbackMessage, res.status)
+}
+
+const MAINTENANCE_ERROR_CODE = 'MAINTENANCE'
+
+/**
+ * Maps a performai-api MAINTENANCE error to a maintenance result (cached for 5 minutes); null for any other error.
+ */
+function toMaintenanceResult(err: unknown): PerformaiResult<never> | null {
+  if (!(err instanceof PerformaiFetchError) || err.code !== MAINTENANCE_ERROR_CODE) return null
+  setResponseHeader('Cache-Control', 'public, max-age=300')
   return {
-    hour: jst.getUTCHours(),
-    day: jst.getUTCDay(), // 0 = Sunday, 1 = Monday, ..., 3 = Wednesday
+    maintenance: true,
+    data: null,
+    reason: err.message || 'SEGA servers are under maintenance',
   }
-}
-
-/**
- * Checks if Maimai is in its maintenance window:
- * - Wednesdays: 01:00 to 04:00 JST
- * - Other days: 01:00 to 02:00 JST
- */
-export function isMaimaiMaintenanceHour(): boolean {
-  const { hour, day } = getJstTime()
-  if (day === 3) {
-    return hour >= 1 && hour < 4
-  }
-  return hour >= 1 && hour < 2
-}
-
-/**
- * Checks if Chunithm is in its maintenance window:
- * - Daily: 02:00 to 06:00 JST
- */
-export function isChunithmMaintenanceHour(): boolean {
-  const { hour } = getJstTime()
-  return hour >= 2 && hour < 6
-}
-
-/**
- * General helper to check if a specific game (or any game) is in maintenance.
- */
-export function isMaintenanceHour(game?: 'maimai' | 'chunithm'): boolean {
-  if (game === 'maimai') return isMaimaiMaintenanceHour()
-  if (game === 'chunithm') return isChunithmMaintenanceHour()
-  return isMaimaiMaintenanceHour() || isChunithmMaintenanceHour()
 }
 
 /**
@@ -100,12 +88,7 @@ async function loginToPerformai(game: 'maimai' | 'chunithm'): Promise<string> {
   })
 
   if (!loginRes.ok) {
-    const errorJson: unknown = await loginRes.json().catch(() => null)
-    const parsedError = ErrorResponseSchema.safeParse(errorJson)
-    const message = parsedError.success
-      ? parsedError.data.error.message
-      : `Failed to login to ${game} (${loginRes.status})`
-    throw new PerformaiFetchError(message, loginRes.status)
+    throw await toFetchError(loginRes, `Failed to login to ${game} (${loginRes.status})`)
   }
 
   const rawLoginJson: unknown = await loginRes.json()
@@ -135,12 +118,7 @@ async function fetchProfileFromPerformai(
   })
 
   if (!profileRes.ok) {
-    const errorJson: unknown = await profileRes.json().catch(() => null)
-    const parsedError = ErrorResponseSchema.safeParse(errorJson)
-    const message = parsedError.success
-      ? parsedError.data.error.message
-      : `Failed to fetch ${game} profile (${profileRes.status})`
-    throw new PerformaiFetchError(message, profileRes.status)
+    throw await toFetchError(profileRes, `Failed to fetch ${game} profile (${profileRes.status})`)
   }
 
   const rawProfileJson: unknown = await profileRes.json()
@@ -169,7 +147,6 @@ async function fetchProfileFromPerformai(
 
 /**
  * Internal helper to authenticate and safely fetch game profile and rating data from performai-api with Zod validation.
- * (Kept for full rating/top-50 song queries in the future)
  */
 async function fetchFromPerformai(game: 'maimai' | 'chunithm'): Promise<MaimaiData | ChunithmData> {
   const cookie = await loginToPerformai(game)
@@ -186,21 +163,11 @@ async function fetchFromPerformai(game: 'maimai' | 'chunithm'): Promise<MaimaiDa
   ])
 
   if (!profileRes.ok) {
-    const errorJson: unknown = await profileRes.json().catch(() => null)
-    const parsedError = ErrorResponseSchema.safeParse(errorJson)
-    const message = parsedError.success
-      ? parsedError.data.error.message
-      : `Failed to fetch ${game} profile (${profileRes.status})`
-    throw new PerformaiFetchError(message, profileRes.status)
+    throw await toFetchError(profileRes, `Failed to fetch ${game} profile (${profileRes.status})`)
   }
 
   if (!ratingRes.ok) {
-    const errorJson: unknown = await ratingRes.json().catch(() => null)
-    const parsedError = ErrorResponseSchema.safeParse(errorJson)
-    const message = parsedError.success
-      ? parsedError.data.error.message
-      : `Failed to fetch ${game} rating (${ratingRes.status})`
-    throw new PerformaiFetchError(message, ratingRes.status)
+    throw await toFetchError(ratingRes, `Failed to fetch ${game} rating (${ratingRes.status})`)
   }
 
   const rawProfileJson: unknown = await profileRes.json()
@@ -257,17 +224,6 @@ async function fetchFromPerformai(game: 'maimai' | 'chunithm'): Promise<MaimaiDa
  */
 export const getMaimaiProfile = createServerFn({ method: 'GET' }).handler(
   async (): Promise<PerformaiResult<MaimaiProfileExtended>> => {
-    if (isMaimaiMaintenanceHour()) {
-      const { day } = getJstTime()
-      const windowStr = day === 3 ? '01:00 - 04:00 JST (Wednesday extended)' : '01:00 - 02:00 JST'
-      setResponseHeader('Cache-Control', 'public, max-age=300')
-      return {
-        maintenance: true,
-        data: null,
-        reason: `maimai maintenance window (${windowStr})`,
-      }
-    }
-
     try {
       const profile = (await fetchProfileFromPerformai('maimai')) as MaimaiProfileExtended
 
@@ -278,19 +234,8 @@ export const getMaimaiProfile = createServerFn({ method: 'GET' }).handler(
         data: profile,
       }
     } catch (err) {
-      if (
-        err instanceof PerformaiFetchError &&
-        (err.status === 502 ||
-          err.status === 503 ||
-          /maintenance|temporarily unavailable/i.test(err.message))
-      ) {
-        setResponseHeader('Cache-Control', 'public, max-age=300')
-        return {
-          maintenance: true,
-          data: null,
-          reason: `SEGA server unavailable: ${err.message}`,
-        }
-      }
+      const maintenance = toMaintenanceResult(err)
+      if (maintenance) return maintenance
 
       setResponseHeader('Cache-Control', 'no-store')
       console.error('[performai] Error fetching maimai profile:', err)
@@ -305,15 +250,6 @@ export const getMaimaiProfile = createServerFn({ method: 'GET' }).handler(
  */
 export const getChunithmProfile = createServerFn({ method: 'GET' }).handler(
   async (): Promise<PerformaiResult<ChunithmProfileExtended>> => {
-    if (isChunithmMaintenanceHour()) {
-      setResponseHeader('Cache-Control', 'public, max-age=300')
-      return {
-        maintenance: true,
-        data: null,
-        reason: 'CHUNITHM maintenance window (02:00 - 06:00 JST)',
-      }
-    }
-
     try {
       const profile = (await fetchProfileFromPerformai('chunithm')) as ChunithmProfileExtended
 
@@ -324,19 +260,8 @@ export const getChunithmProfile = createServerFn({ method: 'GET' }).handler(
         data: profile,
       }
     } catch (err) {
-      if (
-        err instanceof PerformaiFetchError &&
-        (err.status === 502 ||
-          err.status === 503 ||
-          /maintenance|temporarily unavailable/i.test(err.message))
-      ) {
-        setResponseHeader('Cache-Control', 'public, max-age=300')
-        return {
-          maintenance: true,
-          data: null,
-          reason: `SEGA server unavailable: ${err.message}`,
-        }
-      }
+      const maintenance = toMaintenanceResult(err)
+      if (maintenance) return maintenance
 
       setResponseHeader('Cache-Control', 'no-store')
       console.error('[performai] Error fetching chunithm profile:', err)
@@ -348,22 +273,9 @@ export const getChunithmProfile = createServerFn({ method: 'GET' }).handler(
 /**
  * Server function to fetch Maimai DX profile and rating data together.
  * Implements ISG caching headers and maintenance detection.
- * (Preserved for future top-50 song queries)
  */
 export const getMaimaiData = createServerFn({ method: 'GET' }).handler(
   async (): Promise<PerformaiResult<MaimaiData>> => {
-    // Check Maimai maintenance window (01:00 - 02:00 JST, or 01:00 - 04:00 JST on Wednesdays)
-    if (isMaimaiMaintenanceHour()) {
-      const { day } = getJstTime()
-      const windowStr = day === 3 ? '01:00 - 04:00 JST (Wednesday extended)' : '01:00 - 02:00 JST'
-      setResponseHeader('Cache-Control', 'public, max-age=300')
-      return {
-        maintenance: true,
-        data: null,
-        reason: `maimai maintenance window (${windowStr})`,
-      }
-    }
-
     try {
       const result = (await fetchFromPerformai('maimai')) as MaimaiData
 
@@ -375,19 +287,8 @@ export const getMaimaiData = createServerFn({ method: 'GET' }).handler(
         data: result,
       }
     } catch (err) {
-      if (
-        err instanceof PerformaiFetchError &&
-        (err.status === 502 ||
-          err.status === 503 ||
-          /maintenance|temporarily unavailable/i.test(err.message))
-      ) {
-        setResponseHeader('Cache-Control', 'public, max-age=300')
-        return {
-          maintenance: true,
-          data: null,
-          reason: `SEGA server unavailable: ${err.message}`,
-        }
-      }
+      const maintenance = toMaintenanceResult(err)
+      if (maintenance) return maintenance
 
       // Configuration / auth failure: do not cache
       setResponseHeader('Cache-Control', 'no-store')
@@ -400,20 +301,9 @@ export const getMaimaiData = createServerFn({ method: 'GET' }).handler(
 /**
  * Server function to fetch Chunithm profile and rating data together.
  * Implements ISG caching headers and maintenance detection.
- * (Preserved for future top-50 song queries)
  */
 export const getChunithmData = createServerFn({ method: 'GET' }).handler(
   async (): Promise<PerformaiResult<ChunithmData>> => {
-    // Check Chunithm maintenance window (02:00 - 06:00 JST daily)
-    if (isChunithmMaintenanceHour()) {
-      setResponseHeader('Cache-Control', 'public, max-age=300')
-      return {
-        maintenance: true,
-        data: null,
-        reason: 'CHUNITHM maintenance window (02:00 - 06:00 JST)',
-      }
-    }
-
     try {
       const result = (await fetchFromPerformai('chunithm')) as ChunithmData
 
@@ -425,19 +315,8 @@ export const getChunithmData = createServerFn({ method: 'GET' }).handler(
         data: result,
       }
     } catch (err) {
-      if (
-        err instanceof PerformaiFetchError &&
-        (err.status === 502 ||
-          err.status === 503 ||
-          /maintenance|temporarily unavailable/i.test(err.message))
-      ) {
-        setResponseHeader('Cache-Control', 'public, max-age=300')
-        return {
-          maintenance: true,
-          data: null,
-          reason: `SEGA server unavailable: ${err.message}`,
-        }
-      }
+      const maintenance = toMaintenanceResult(err)
+      if (maintenance) return maintenance
 
       // Configuration / auth failure: do not cache
       setResponseHeader('Cache-Control', 'no-store')
